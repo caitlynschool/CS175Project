@@ -1,7 +1,7 @@
 """Train PPO on the sumo-rl single intersection.
 
 Run from the root of the sumo-rl repo:
-    python experiments/train_ppo_single.py --seed 0 --timesteps 200000
+    python experiments/train_ppo_single.py --seed 0 --timesteps 50000
 
 Outputs (per seed):
     outputs/ppo_single/seed{N}/train_*.csv     sumo-rl metrics during training
@@ -15,6 +15,8 @@ import os
 
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
+import matplotlib.pyplot as plt
+import numpy as np
 
 from sumo_rl import SumoEnvironment
 
@@ -44,7 +46,7 @@ def make_env(out_prefix, seed, num_seconds, delta_time, extra_cmd=""):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--timesteps", type=int, default=200_000)
+    p.add_argument("--timesteps", type=int, default=10_000)
     p.add_argument("--num-seconds", type=int, default=3600)
     p.add_argument("--delta-time", type=int, default=5)
     args = p.parse_args()
@@ -82,14 +84,38 @@ def main():
         extra_cmd=f"--tripinfo-output {out_dir}/tripinfo.xml",
     )
     obs, _ = eval_env.reset()
+    episode_rewards = []
+    waiting = []
+    speed = []
     done, total = False, 0.0
     while not done:
         action, _ = model.predict(obs, deterministic=True)
-        obs, reward, terminated, truncated, _ = eval_env.step(action)
+        obs, reward, terminated, truncated, info = eval_env.step(action)
+        episode_rewards.append(reward)
+        waiting.append(info["system_total_waiting_time"])
+        speed.append(info["system_total_waiting_time"])
         total += reward
         done = terminated or truncated
     eval_env.close()
     print(f"Eval episode reward: {total:.2f}")
+
+    plt.figure(figsize=(12, 4))
+    plt.subplot(1, 3, 1)
+    plt.plot(np.cumsum(episode_rewards), label="Episode Rewards")
+    plt.xlabel("env step")
+    plt.title("Episode Reward Title")
+
+    plt.subplot(1, 3, 2)
+    plt.plot(waiting, label="Waiting Time")
+    plt.xlabel("waiting time")
+    plt.title("Waiting Time")
+
+    plt.subplot(1, 3, 3)
+    plt.plot(speed, label="Speed Time")
+    plt.xlabel("Speed time")
+    plt.title("Speed Time")
+
+    plt.show()
 
 
 if __name__ == "__main__":
