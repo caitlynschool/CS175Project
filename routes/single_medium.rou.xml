@@ -1,0 +1,12 @@
+<routes>
+    <vType id="car" vClass="passenger"/>
+    <vType id="emergency" vClass="emergency" color="1,0,0" guiShape="emergency"/>
+    <route id="r_we" edges="w_t t_e"/>
+    <route id="r_ew" edges="e_t t_w"/>
+    <route id="r_ns" edges="n_t t_s"/>
+    <route id="r_sn" edges="s_t t_n"/>
+    <flow id="f_we" type="car" route="r_we" begin="0" end="3600" probability="0.16667" departLane="best" departSpeed="max"/>
+    <flow id="f_ew" type="car" route="r_ew" begin="0" end="3600" probability="0.16667" departLane="best" departSpeed="max"/>
+    <flow id="f_ns" type="car" route="r_ns" begin="0" end="3600" probability="0.05556" departLane="best" departSpeed="max"/>
+    <flow id="f_sn" type="car" route="r_sn" begin="0" end="3600" probability="0.05556" departLane="best" departSpeed="max"/>
+</routes>
