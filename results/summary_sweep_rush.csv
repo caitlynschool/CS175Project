@@ -1,0 +1,7 @@
+controller,n_seeds,finished,avg_time_loss,major_avg_wait,minor_avg_wait,minor_max_wait,finished_std,avg_time_loss_std,major_avg_wait_std,minor_avg_wait_std,minor_max_wait_std
+fixed timer,1,1707.2,35.1,28.4,15.6,50.2,,,,,
+delay-only (lam 0),3,1723.5,9.0,2.4,3.7,27.7,0.6,0.2,0.1,0.1,2.4
+fair lam 0.1,3,1723.9,10.0,3.0,3.2,21.5,0.2,0.6,0.3,0.1,1.5
+fair lam 0.3,3,1723.5,11.2,3.7,2.7,17.4,1.0,0.4,0.2,0.1,3.6
+fair lam 1.0,3,1722.5,13.0,4.7,2.4,14.7,1.8,0.4,0.3,0.1,1.0
+fair lam 3.0,3,1716.7,16.6,6.4,2.3,13.0,2.2,1.2,0.6,0.0,0.6
