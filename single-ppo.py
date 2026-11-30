@@ -17,6 +17,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 
 from sumo_rl import SumoEnvironment
 
@@ -40,13 +41,13 @@ def make_env(out_prefix, seed, num_seconds, delta_time, extra_cmd=""):
         out_csv_name=out_prefix,
         additional_sumo_cmd=extra_cmd,
     )
-    return Monitor(env)
+    return Monitor(env, filename=f"{out_prefix}_monitor")
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--timesteps", type=int, default=10_000)
+    p.add_argument("--timesteps", type=int, default=200_000)
     p.add_argument("--num-seconds", type=int, default=3600)
     p.add_argument("--delta-time", type=int, default=5)
     args = p.parse_args()
@@ -64,7 +65,7 @@ def main():
         env,
         n_steps=steps_per_episode,  # one rollout = one episode
         batch_size=144,
-        learning_rate=3e-4,
+        learning_rate=1e-4,
         gamma=0.99,
         ent_coef=0.01,
         seed=args.seed,
@@ -92,8 +93,8 @@ def main():
         action, _ = model.predict(obs, deterministic=True)
         obs, reward, terminated, truncated, info = eval_env.step(action)
         episode_rewards.append(reward)
-        waiting.append(info["system_total_waiting_time"])
-        speed.append(info["system_total_waiting_time"])
+        waiting.append(info["system_mean_waiting_time"])
+        speed.append(info["system_mean_speed"])
         total += reward
         done = terminated or truncated
     eval_env.close()
@@ -114,6 +115,26 @@ def main():
     plt.plot(speed, label="Speed Time")
     plt.xlabel("Speed time")
     plt.title("Speed Time")
+
+    df = pd.read_csv(
+    f"{out_dir}/train_monitor.monitor.csv",
+    skiprows=1
+)
+
+    plt.figure(figsize=(10, 5))
+
+    plt.plot(df["r"], alpha=0.3, label="Episode Reward")
+    plt.plot(
+        df["r"].rolling(10).mean(),
+        label="10 Episode Moving Average"
+    )
+
+    plt.xlabel("Episode")
+    plt.ylabel("Total Reward")
+    plt.title("PPO Training Reward")
+    plt.legend()
+    plt.grid()
+    plt.show()
 
     plt.show()
 
