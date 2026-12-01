@@ -87,7 +87,7 @@ def write_summary(rows, path):
 
 # ---------------- custom rewards ----------------
 # Incoming lanes of the MINOR (vertical) road. Lane IDs look like "n_t_0", "s_t_0".
-MINOR_LANE_PREFIXES = ("n_t", "s_t")
+MINOR_LANE_PREFIXES = ("n_t", "s_t", "CB2", "DB2", "GE2", "HE2")
 
 
 def minor_max_wait(ts):

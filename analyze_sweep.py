@@ -23,6 +23,8 @@ CONTROLLERS = [
     ("fair lam 0.3", 0.3, "outputs/fair_lam0.3_rush/seed*/tripinfo_ep*.xml"),
     ("fair lam 1.0", 1.0, "outputs/fair_rush/seed*/tripinfo_ep*.xml"),
     ("fair lam 3.0", 3.0, "outputs/fair_lam3.0_rush/seed*/tripinfo_ep*.xml"),
+    ("shared delay (1 light)", None, "outputs/shared_delay_rush/seed*/tripinfo_ep*.xml"),
+    ("shared fair lam 1.0 (1 light)", None, "outputs/shared_fair_rush/seed*/tripinfo_ep*.xml"),
 ]
 MINOR = ("f_ns", "f_sn")
 METRICS = ["finished", "avg_time_loss", "major_avg_wait", "minor_avg_wait", "minor_max_wait"]
