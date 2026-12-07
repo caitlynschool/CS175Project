@@ -5,8 +5,8 @@ light there is nothing to share, so this is effectively single-agent PPO; use it
 as a sanity check. The same code accepts a multi-light network via --net/--route.
 
 Examples (repo root, venv active):
-    python train_ppo_shared.py --name shared_delay_rush --reward delay --route routes/single_rush.rou.xml
-    python train_ppo_shared.py --name shared_fair_rush  --reward fair --lam 1.0 --route routes/single_rush.rou.xml
+    python train_ppo_shared.py --name shared_delay_rush --reward delay --route routes/double_rush.rou.xml
+    python train_ppo_shared.py --name shared_fair_rush  --reward fair --lam 1.0 --route routes/double_rush.rou.xml
 
 Outputs in outputs/<name>/seed<N>/ : monitor.csv (one row per light per episode),
 progress.csv, eval_summary.csv, tripinfo_ep<K>.xml.
