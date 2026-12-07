@@ -15,6 +15,8 @@ CONTROLLERS = {
     "fixed timer": "outputs/eval_fixed_double_rush/tripinfo_ep*.xml",
     "shared PPO (delay)": "outputs/shared_delay_double/seed*/tripinfo_ep*.xml",
     "shared PPO (fair, lam 1.0)": "outputs/shared_fair_double/seed*/tripinfo_ep*.xml",
+    "independent PPO (delay)": "outputs/ind_delay_double/seed*/tripinfo_ep*.xml",
+    "independent PPO (fair, lam 1.0)": "outputs/ind_fair_double/seed*/tripinfo_ep*.xml",   
 }
 SIDE_ORIGINS = ("C", "D", "G", "H")
 METRICS = ["finished", "avg_time_loss", "corridor_avg_wait", "side_avg_wait", "side_max_wait"]

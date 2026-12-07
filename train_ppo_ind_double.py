@@ -568,7 +568,12 @@ def main():
 
         eval_seed = EVAL_SEED_START + ep
 
-        eval_env = make_env(seed=eval_seed)
+        extra = f"--tripinfo-output {out_dir}/tripinfo_ep{ep}.xml"
+
+        eval_env = make_env(
+            seed=eval_seed,
+            extra_cmd=extra
+        )
 
         result = evaluate_episode(
             eval_env,
