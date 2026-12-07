@@ -16,6 +16,11 @@ GUI needs XQuartz running.
 import argparse
 import os
 
+from stable_baselines3 import PPO  # noqa: E402
+
+from common import (EVAL_SEED_START, ROUTE, NET, make_env, run_episode,  # noqa: E402
+                    write_summary)
+
 parser = argparse.ArgumentParser()
 parser.add_argument("--model", type=str, default=None, help="path to a PPO .zip")
 parser.add_argument("--fixed", action="store_true",
@@ -26,6 +31,7 @@ parser.add_argument("--episodes", type=int, default=5)
 parser.add_argument("--tag", type=str, default=None)
 parser.add_argument("--route", type=str, default=None,
                     help="route file override (defaults to the one in common.py)")
+parser.add_argument("--net", default=NET)
 args = parser.parse_args()
 
 if not args.fixed and args.model is None:
@@ -37,10 +43,7 @@ if args.gui:
 else:
     os.environ["LIBSUMO_AS_TRACI"] = "1"
 
-from stable_baselines3 import PPO  # noqa: E402
 
-from common import (EVAL_SEED_START, ROUTE, make_env, run_episode,  # noqa: E402
-                    write_summary)
 
 tag = args.tag or ("fixed" if args.fixed else os.path.splitext(os.path.basename(args.model))[0])
 out_dir = os.path.join("outputs", f"eval_{tag}")
@@ -61,6 +64,7 @@ for ep in range(args.episodes):
         use_gui=args.gui,
         fixed_ts=args.fixed,
         extra_cmd=extra,
+        net=args.net,
     )
     res = run_episode(env, model)
     env.close()
