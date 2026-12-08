@@ -8,7 +8,7 @@ Skips any controller whose files don't exist yet.
 import glob
 import os
 import xml.etree.ElementTree as ET
-
+import matplotlib.pyplot as plt
 import pandas as pd
 
 CONTROLLERS = {
@@ -60,3 +60,33 @@ table.insert(0, "n_seeds", runs.groupby("controller").size().reindex(order))
 print(table.to_string())
 table.to_csv("outputs/summary_double.csv")
 print("Saved outputs/summary_double.csv")
+
+
+plot_std = std_df.fillna(0)
+
+# ---- comparison plots ----
+fig, axes = plt.subplots(1, 3, figsize=(17, 5))
+
+plot_metrics = [
+    ("avg_time_loss", "Average delay per vehicle (s)"),
+    ("side_avg_wait", "Side-road average wait (s)"),
+    ("side_max_wait", "Side-road maximum wait (s)"),
+]
+
+for ax, (metric, title) in zip(axes, plot_metrics):
+    values = mean_df[metric]
+
+    ax.bar(range(len(order)), values, alpha=0.5)
+    ax.errorbar(range(len(order)), values, yerr=plot_std[metric],
+                fmt="none", capsize=4, color="black")
+
+    ax.set_xticks(range(len(order)))
+    ax.set_xticklabels(order, rotation=25, ha="right")
+    ax.set_title(title)
+    ax.set_ylabel("Seconds (lower is better)")
+
+plt.tight_layout()
+plt.savefig("outputs/comparison_double.png", dpi=150)
+print("Saved outputs/comparison_double.png")
+
+
