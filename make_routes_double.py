@@ -13,12 +13,12 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 
 SHIPPED = "nets/double/flow.rou.xml"
-CORRIDOR = ("A", "H")   # origins on the main road; C, D, G, H are the side roads
+CORRIDOR = ("A", "F")   # origins on the main road; C, D, G, H are the side roads
 DURATION = 3600
 
 p = argparse.ArgumentParser()
-p.add_argument("--major", type=float, default=600, help="veh/h from EACH corridor origin (A, H)")
-p.add_argument("--minor", type=float, default=200, help="veh/h from EACH side origin (C, D, G, F)")
+p.add_argument("--major", type=float, default=600, help="veh/h from EACH corridor origin (A, F)")
+p.add_argument("--minor", type=float, default=200, help="veh/h from EACH side origin (C, D, G, H)")
 p.add_argument("--out", default="routes/double_rush.rou.xml")
 args = p.parse_args()
 
