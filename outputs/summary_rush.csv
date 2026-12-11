@@ -1,0 +1,6 @@
+,finished,finished,avg_time_loss,avg_time_loss,major_avg_wait,major_avg_wait,minor_avg_wait,minor_avg_wait,minor_max_wait,minor_max_wait
+,mean,std,mean,std,mean,std,mean,std,mean,std
+controller,,,,,,,,,,
+fixed timer,1707.2,,35.1,,28.4,,15.6,,50.2,
+delay-only PPO,1723.5,0.5,8.9,0.2,2.3,0.2,3.8,0.3,26.9,2.1
+fairness PPO,1721.7,1.6,13.3,0.8,4.9,0.5,2.4,0.1,14.6,1.0
