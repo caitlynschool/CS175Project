@@ -1,0 +1,7 @@
+controller,n_seeds,finished,avg_time_loss,major_origin_avg_wait,minor_origin_avg_wait,minor_origin_max_wait,finished_std,avg_time_loss_std,major_origin_avg_wait_std,minor_origin_avg_wait_std,minor_origin_max_wait_std
+fixed timer,1,1397.4,243.4,219.8,215.0,2409.2,,,,,
+fixed timer (half demand),1,965.8,51.4,39.8,48.2,467.8,,,,,
+shared PPO (delay),5,1973.0,15.1,7.1,9.1,77.6,0.3,0.3,0.3,0.4,7.9
+"shared PPO (fair, lam 1.0)",5,1971.4,17.7,11.9,7.6,88.8,0.9,0.7,0.8,0.3,5.6
+independent PPO (delay),5,1972.2,15.3,7.4,9.1,74.6,0.9,0.2,0.3,0.4,10.1
+"independent PPO (fair, lam 1.0)",5,1971.7,17.6,12.2,7.2,86.6,0.8,0.2,0.2,0.4,7.0
