@@ -15,11 +15,12 @@ CONTROLLERS = {
     "fixed timer": "outputs/eval_fixed_double_rush/tripinfo_ep*.xml",
     "shared PPO (delay)": "outputs/shared_delay_double/seed*/tripinfo_ep*.xml",
     "shared PPO (fair, lam 1.0)": "outputs/shared_fair_double/seed*/tripinfo_ep*.xml",
+    "shared PPO (fair, lam 0.5)": "outputs/shared_fair_double_lambda_05/seed*/tripinfo_ep*.xml",
     "independent PPO (delay)": "outputs/ind_delay_double/seed*/tripinfo_ep*.xml",
     "independent PPO (fair, lam 1.0)": "outputs/ind_fair_double/seed*/tripinfo_ep*.xml",   
 }
-SIDE_ORIGINS = ("C", "D", "G", "H")
-METRICS = ["finished", "avg_time_loss", "corridor_avg_wait", "side_avg_wait", "side_max_wait"]
+SIDE_ORIGINS = ("C", "D", "H", "G")
+METRICS = ["finished", "avg_time_loss", "major_origin_avg_wait", "minor_origin_avg_wait", "minor_origin_max_wait"]
 
 
 def mean(v):
@@ -34,9 +35,9 @@ def summarize(path):
     return {
         "finished": len(trips),
         "avg_time_loss": mean(get(trips, "timeLoss")),
-        "corridor_avg_wait": mean(get(corr, "waitingTime")),
-        "side_avg_wait": mean(get(side, "waitingTime")),
-        "side_max_wait": max(get(side, "waitingTime")) if side else float("nan"),
+        "major_origin_avg_wait": mean(get(corr, "waitingTime")),
+        "minor_origin_avg_wait": mean(get(side, "waitingTime")),
+        "minor_origin_max_wait": max(get(side, "waitingTime")) if side else float("nan"),
     }
 
 
@@ -69,8 +70,8 @@ fig, axes = plt.subplots(1, 3, figsize=(17, 5))
 
 plot_metrics = [
     ("avg_time_loss", "Average delay per vehicle (s)"),
-    ("side_avg_wait", "Side-road average wait (s)"),
-    ("side_max_wait", "Side-road maximum wait (s)"),
+    ("minor_origin_avg_wait", "Side-road average wait (s)"),
+    ("minor_origin_max_wait", "Side-road maximum wait (s)"),
 ]
 
 for ax, (metric, title) in zip(axes, plot_metrics):
