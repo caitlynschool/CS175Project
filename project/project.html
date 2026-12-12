@@ -7802,8 +7802,8 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Traffic-Light-RL:-PPO-signal-control-in-SUMO">Traffic Light RL: PPO signal control in SUMO<a class="anchor-link" href="#Traffic-Light-RL:-PPO-signal-control-in-SUMO">¶</a></h1><p>We compare a fixed timer against PPO controllers (delay-only vs. fairness reward; shared vs. independent policies on a double intersection).</p>
-<p><strong>This notebook does no training.</strong> It loads saved results, figures and models.</p>
+<h1 id="Traffic-Light-Optimization-with-RL:-PPO-signal-control-in-SUMO">Traffic Light Optimization with RL: PPO signal control in SUMO<a class="anchor-link" href="#Traffic-Light-Optimization-with-RL:-PPO-signal-control-in-SUMO">¶</a></h1><p>We compare a fixed timer against PPO controllers (delay-only vs. fairness reward; shared vs. independent policies on a double intersection).</p>
+<p>This notebook does no training. It loads saved results, figures and models.</p>
 </div>
 </div>
 </div>
@@ -7815,7 +7815,8 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">glob</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># import libraries, confirm notebook can find all needed files</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glob</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s1">'display.width'</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
@@ -7857,9 +7858,13 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'summary_rush.csv'</span><span class="p">,</span> <span class="s1">'summary_sweep_rush.csv'</span><span class="p">,</span> <span class="s1">'summary_double.csv'</span><span class="p">]:</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># load cached results</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'summary_rush.csv'</span><span class="p">,</span> <span class="s1">'summary_sweep_rush.csv'</span><span class="p">,</span> <span class="s1">'summary_double.csv'</span><span class="p">]:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-    <span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'data/'</span> <span class="o">+</span> <span class="n">f</span><span class="p">))</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'data/'</span> <span class="o">+</span> <span class="n">f</span><span class="p">,</span> <span class="n">index_col</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s1">'controller'</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="o">~</span><span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s1">'light'</span><span class="p">)]</span> <span class="c1"># droping validation rows, only showing relevant ones</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -7897,7 +7902,6 @@ a.anchor-link {
 <thead>
 <tr style="text-align: right;">
 <th></th>
-<th>Unnamed: 0</th>
 <th>finished</th>
 <th>finished.1</th>
 <th>avg_time_loss</th>
@@ -7909,11 +7913,23 @@ a.anchor-link {
 <th>minor_max_wait</th>
 <th>minor_max_wait.1</th>
 </tr>
+<tr>
+<th>controller</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
 </thead>
 <tbody>
 <tr>
-<th>0</th>
-<td>NaN</td>
+<th>NaN</th>
 <td>mean</td>
 <td>std</td>
 <td>mean</td>
@@ -7926,8 +7942,7 @@ a.anchor-link {
 <td>std</td>
 </tr>
 <tr>
-<th>1</th>
-<td>controller</td>
+<th>controller</th>
 <td>NaN</td>
 <td>NaN</td>
 <td>NaN</td>
@@ -7940,8 +7955,7 @@ a.anchor-link {
 <td>NaN</td>
 </tr>
 <tr>
-<th>2</th>
-<td>fixed timer</td>
+<th>fixed timer</th>
 <td>1707.2</td>
 <td>NaN</td>
 <td>35.1</td>
@@ -7954,8 +7968,7 @@ a.anchor-link {
 <td>NaN</td>
 </tr>
 <tr>
-<th>3</th>
-<td>delay-only PPO</td>
+<th>delay-only PPO</th>
 <td>1723.5</td>
 <td>0.5</td>
 <td>8.9</td>
@@ -7968,8 +7981,7 @@ a.anchor-link {
 <td>2.1</td>
 </tr>
 <tr>
-<th>4</th>
-<td>fairness PPO</td>
+<th>fairness PPO</th>
 <td>1721.7</td>
 <td>1.6</td>
 <td>13.3</td>
@@ -8014,7 +8026,6 @@ a.anchor-link {
 <thead>
 <tr style="text-align: right;">
 <th></th>
-<th>controller</th>
 <th>n_seeds</th>
 <th>finished</th>
 <th>avg_time_loss</th>
@@ -8027,11 +8038,24 @@ a.anchor-link {
 <th>minor_avg_wait_std</th>
 <th>minor_max_wait_std</th>
 </tr>
+<tr>
+<th>controller</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
 </thead>
 <tbody>
 <tr>
-<th>0</th>
-<td>fixed timer</td>
+<th>fixed timer</th>
 <td>1</td>
 <td>1707.2</td>
 <td>35.1</td>
@@ -8045,8 +8069,7 @@ a.anchor-link {
 <td>NaN</td>
 </tr>
 <tr>
-<th>1</th>
-<td>delay-only (lam 0)</td>
+<th>delay-only (lam 0)</th>
 <td>5</td>
 <td>1723.5</td>
 <td>8.9</td>
@@ -8060,8 +8083,7 @@ a.anchor-link {
 <td>2.1</td>
 </tr>
 <tr>
-<th>2</th>
-<td>fair lam 0.1</td>
+<th>fair lam 0.1</th>
 <td>5</td>
 <td>1723.8</td>
 <td>9.9</td>
@@ -8075,8 +8097,7 @@ a.anchor-link {
 <td>1.6</td>
 </tr>
 <tr>
-<th>3</th>
-<td>fair lam 0.3</td>
+<th>fair lam 0.3</th>
 <td>5</td>
 <td>1723.5</td>
 <td>11.1</td>
@@ -8090,8 +8111,7 @@ a.anchor-link {
 <td>2.6</td>
 </tr>
 <tr>
-<th>4</th>
-<td>fair lam 1.0</td>
+<th>fair lam 1.0</th>
 <td>5</td>
 <td>1721.7</td>
 <td>13.3</td>
@@ -8105,8 +8125,7 @@ a.anchor-link {
 <td>1.0</td>
 </tr>
 <tr>
-<th>5</th>
-<td>fair lam 3.0</td>
+<th>fair lam 3.0</th>
 <td>5</td>
 <td>1717.0</td>
 <td>17.2</td>
@@ -8118,36 +8137,6 @@ a.anchor-link {
 <td>0.5</td>
 <td>0.1</td>
 <td>0.9</td>
-</tr>
-<tr>
-<th>6</th>
-<td>shared delay (1 light)</td>
-<td>3</td>
-<td>1723.5</td>
-<td>9.0</td>
-<td>2.4</td>
-<td>3.7</td>
-<td>27.7</td>
-<td>0.6</td>
-<td>0.2</td>
-<td>0.1</td>
-<td>0.1</td>
-<td>2.4</td>
-</tr>
-<tr>
-<th>7</th>
-<td>shared fair lam 1.0 (1 light)</td>
-<td>3</td>
-<td>1722.5</td>
-<td>13.0</td>
-<td>4.7</td>
-<td>2.4</td>
-<td>14.7</td>
-<td>1.8</td>
-<td>0.4</td>
-<td>0.3</td>
-<td>0.1</td>
-<td>1.0</td>
 </tr>
 </tbody>
 </table>
@@ -8182,7 +8171,6 @@ a.anchor-link {
 <thead>
 <tr style="text-align: right;">
 <th></th>
-<th>controller</th>
 <th>n_seeds</th>
 <th>finished</th>
 <th>avg_time_loss</th>
@@ -8195,11 +8183,24 @@ a.anchor-link {
 <th>minor_origin_avg_wait_std</th>
 <th>minor_origin_max_wait_std</th>
 </tr>
+<tr>
+<th>controller</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
 </thead>
 <tbody>
 <tr>
-<th>0</th>
-<td>fixed timer</td>
+<th>fixed timer</th>
 <td>1</td>
 <td>1397.4</td>
 <td>243.4</td>
@@ -8213,8 +8214,7 @@ a.anchor-link {
 <td>NaN</td>
 </tr>
 <tr>
-<th>1</th>
-<td>fixed timer (half demand)</td>
+<th>fixed timer (half demand)</th>
 <td>1</td>
 <td>965.8</td>
 <td>51.4</td>
@@ -8228,8 +8228,7 @@ a.anchor-link {
 <td>NaN</td>
 </tr>
 <tr>
-<th>2</th>
-<td>shared PPO (delay)</td>
+<th>shared PPO (delay)</th>
 <td>5</td>
 <td>1973.0</td>
 <td>15.1</td>
@@ -8243,8 +8242,7 @@ a.anchor-link {
 <td>7.9</td>
 </tr>
 <tr>
-<th>3</th>
-<td>shared PPO (fair, lam 1.0)</td>
+<th>shared PPO (fair, lam 1.0)</th>
 <td>5</td>
 <td>1971.4</td>
 <td>17.7</td>
@@ -8258,8 +8256,7 @@ a.anchor-link {
 <td>5.6</td>
 </tr>
 <tr>
-<th>4</th>
-<td>independent PPO (delay)</td>
+<th>independent PPO (delay)</th>
 <td>5</td>
 <td>1972.2</td>
 <td>15.3</td>
@@ -8273,8 +8270,7 @@ a.anchor-link {
 <td>10.1</td>
 </tr>
 <tr>
-<th>5</th>
-<td>independent PPO (fair, lam 1.0)</td>
+<th>independent PPO (fair, lam 1.0)</th>
 <td>5</td>
 <td>1971.7</td>
 <td>17.6</td>
@@ -8313,7 +8309,8 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'comparison_rush.png'</span><span class="p">,</span> <span class="s1">'tradeoff_rush.png'</span><span class="p">,</span> <span class="s1">'training_curves.png'</span><span class="p">,</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># display saved figures</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'comparison_rush.png'</span><span class="p">,</span> <span class="s1">'tradeoff_rush.png'</span><span class="p">,</span> <span class="s1">'training_curves.png'</span><span class="p">,</span>
           <span class="s1">'training_curves_double.png'</span><span class="p">,</span> <span class="s1">'comparison_double.png'</span><span class="p">]:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="s1">'data/'</span> <span class="o">+</span> <span class="n">f</span><span class="p">))</span>
@@ -8400,7 +8397,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Fairness-reward-example-(same-formula-as-common.py)">Fairness reward example (same formula as <code>common.py</code>)<a class="anchor-link" href="#Fairness-reward-example-(same-formula-as-common.py)">¶</a></h2>
+<h2 id="Fairness-reward-example">Fairness reward example<a class="anchor-link" href="#Fairness-reward-example">¶</a></h2>
 </div>
 </div>
 </div>
@@ -8412,7 +8409,11 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">fair_reward</span><span class="p">(</span><span class="n">delay_reward</span><span class="p">,</span> <span class="n">minor_max_wait</span><span class="p">,</span> <span class="n">lam</span><span class="p">):</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># example of the fairness reward (the formula we use in common.py):</span>
+<span class="c1"># reward = delay reward - lambda * (longest minor-road wait) / 100.</span>
+<span class="c1"># this example shows how a larger lambda makes the same wait cost more</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fair_reward</span><span class="p">(</span><span class="n">delay_reward</span><span class="p">,</span> <span class="n">minor_max_wait</span><span class="p">,</span> <span class="n">lam</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">delay_reward</span> <span class="o">-</span> <span class="n">lam</span> <span class="o">*</span> <span class="n">minor_max_wait</span> <span class="o">/</span> <span class="mi">100</span>
 
 <span class="c1"># toy numbers: delay reward -3.0, longest minor-road wait 40 s</span>
@@ -8458,7 +8459,11 @@ lambda 3.0 -&gt; -4.2
 <div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">stable_baselines3</span><span class="w"> </span><span class="kn">import</span> <span class="n">PPO</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># load one saved independent model (light B) and one saved shared model, then ask each for an action</span>
+<span class="c1"># the shared model's observation is larger because it includes a one-hot light ID</span>
+<span class="c1"># the observation here is dummy input, so this only demonstrates loading and prediction</span>
+<span class="c1"># performance is evaluated in our results tables above. </span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stable_baselines3</span><span class="w"> </span><span class="kn">import</span> <span class="n">PPO</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">ind</span> <span class="o">=</span> <span class="n">PPO</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s1">'models/ind_delay_double_agent_B_seed0.zip'</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cpu'</span><span class="p">)</span>
